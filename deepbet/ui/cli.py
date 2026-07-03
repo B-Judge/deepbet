@@ -26,8 +26,12 @@ def run_cli():
     if args.paths_csv is None:
         files_in = sorted(glob.glob(f'{args.input}/*.ni*')) if os.path.isdir(args.input) else [args.input]
         fnames = pd.Series(files_in).apply(lambda f: Path(f).name.split('.')[0])
-        path_out = os.getcwd() if args.output is None and args.mask_output is None else args.output
-        files_out = f'{path_out}/' + fnames + '.nii.gz' if os.path.isdir(path_out) else [path_out]
+        path_out = args.output
+        if path_out is None and args.mask_output is None and args.tiv_output is None:
+            path_out = os.getcwd()
+        files_out = None
+        if path_out is not None:
+            files_out = f'{path_out}/' + fnames + '.nii.gz' if os.path.isdir(path_out) else [path_out]
         masks_out = args.mask_output
         if masks_out is not None:
             masks_out = f'{masks_out}/' + fnames + '.nii.gz' if os.path.isdir(masks_out) else [masks_out]
